@@ -66,7 +66,7 @@ strong{font-weight:600;color:#fff}
   display:grid;place-items:center;overflow:hidden}
 #mapa{display:block;width:100%;height:100%}
 .steps{position:relative;z-index:1;margin-top:-100svh}
-.step{min-height:98svh;display:flex;align-items:flex-end;padding:0 20px 11vh}
+.step{min-height:98svh;display:flex;align-items:flex-end;padding:0 20px 21vh}
 .card{background:rgba(13,19,31,.90);border:1px solid var(--linea);
   border-radius:14px;padding:24px 22px;max-width:430px;width:100%;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -81,7 +81,6 @@ strong{font-weight:600;color:#fff}
 @media (min-width:860px){
   .step{align-items:center;padding-bottom:0}
   .card{margin-left:4vw}
-  .creditos{bottom:16px}
 }
 .leyenda{position:absolute;left:16px;bottom:16px;z-index:3;
   background:rgba(13,19,31,.84);border:1px solid var(--linea);border-radius:10px;
@@ -89,16 +88,19 @@ strong{font-weight:600;color:#fff}
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   max-width:235px;opacity:0;transition:opacity .4s ease;pointer-events:none}
 .leyenda.on{opacity:1}
-.leyenda .fila{display:flex;align-items:center;gap:8px;margin-top:5px}
-.leyenda .sw{width:14px;height:10px;border-radius:2px;flex:none}
-.leyenda .tit{font-weight:600;color:var(--text);font-size:11px;
+.leyenda .fila,.ley-card .fila{display:flex;align-items:center;gap:8px;margin-top:5px}
+.leyenda .sw,.ley-card .sw{width:14px;height:10px;border-radius:2px;flex:none}
+.leyenda .tit,.ley-card .tit{font-weight:600;color:var(--text);font-size:11px;
   letter-spacing:.06em;text-transform:uppercase}
-.creditos{position:absolute;left:16px;bottom:16px;z-index:3;
-  background:rgba(13,19,31,.84);border:1px solid var(--linea);border-radius:10px;
-  padding:11px 13px;font-size:12px;color:var(--text-2);line-height:1.7;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:270px;
-  opacity:0;transition:opacity .4s ease}
-.creditos.on{opacity:1}
+.ley-card{display:none;margin-top:15px;padding-top:12px;
+  border-top:1px solid var(--linea);font-size:12px;color:var(--text-2)}
+@media (max-width:859px){
+  .leyenda{display:none}
+  .ley-card:not(:empty){display:block}
+  .step[data-escena="6"]{padding-bottom:51vh}
+}
+.creditos{margin-top:16px;padding-top:13px;border-top:1px solid var(--linea);
+  font-size:12.5px;color:var(--text-2);line-height:1.7}
 .lluvia{position:absolute;inset:0;z-index:2;overflow:hidden;
   pointer-events:none;opacity:0;transition:opacity .6s}
 .lluvia.on{opacity:1}
@@ -114,7 +116,6 @@ strong{font-weight:600;color:#fff}
 .creditos .tit{font-weight:600;color:var(--text);font-size:11px;
   letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
 .creditos .sub{color:var(--text-3);font-size:11px;margin-top:5px}
-@media (max-width:859px){.creditos{top:12px;bottom:auto;left:12px}}
 #tip{position:fixed;z-index:50;pointer-events:none;opacity:0;
   background:var(--surface-3);border:1px solid var(--linea);border-radius:8px;
   padding:8px 11px;font-size:13px;line-height:1.45;
@@ -194,7 +195,8 @@ strong{font-weight:600;color:#fff}
   max-width:54ch;margin:36px auto 8px;text-align:center}
 .mapa-remate strong{color:var(--ambar);font-weight:600}
 @media(max-width:640px){.mapa-fila{flex-direction:column}
-  .mapa-nota{width:auto;margin-top:0}}
+  .mapa-nota{width:auto;margin-top:0}
+  .mapa-col{flex:none;width:100%}}
 .slv{position:absolute;writing-mode:vertical-lr;direction:rtl;
   left:calc(22.4% - 13px);top:11.4%;height:73.1%;width:26px;
   appearance:none;-webkit-appearance:none;background:transparent;
@@ -294,12 +296,6 @@ td.n{font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
     <canvas id="mapa"></canvas>
     <div class="lluvia" id="lluvia"><i class="c1"></i><i class="c2"></i></div>
     <div class="leyenda" id="leyenda"></div>
-    <div class="creditos" id="creditos">
-      <div class="tit">Autores</div>
-      Jorge Gámez López · Enrique Giottonini Herrera<br>
-      Ana Patricia Hoyos López · Andrea Angélica Manzanares Muciño
-      <div class="sub">Maestría en Ciencia de Datos · Universidad de Sonora</div>
-    </div>
   </div>
   <div class="steps">
     <section class="step" data-escena="0" id="paso0">
@@ -315,6 +311,12 @@ td.n{font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
           cruzamos con información sobre las lluvias y los cauces naturales de
           la ciudad, correspondientes al periodo de 2018 a 2025.
         </p>
+        <div class="creditos">
+          <div class="tit">Autores</div>
+          Jorge Gámez López · Enrique Giottonini Herrera<br>
+          Ana Patricia Hoyos López · Andrea Angélica Manzanares Muciño
+          <div class="sub">Maestría en Ciencia de Datos · Universidad de Sonora</div>
+        </div>
       </div>
     </section>
 
@@ -351,6 +353,7 @@ td.n{font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
           <input type="text" id="q" autocomplete="off" placeholder="San Benito, Centro, Sahuaro…">
           <ul class="sugs" id="sugs" role="listbox" aria-label="Colonias"></ul>
         </div>
+        <div class="ley-card" data-ley="6"></div>
       </div>
     </section>
 
@@ -362,6 +365,7 @@ td.n{font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
         <p>Cada una tiene un cauce a menos de un kilómetro. La colonia más
         apartada de toda la ciudad está a 2,188 metros.</p>
         <p>Si bastara con estar cerca, se inundaría Hermosillo entera.</p>
+        <div class="ley-card" data-ley="1"></div>
       </div>
     </section>
 
@@ -371,8 +375,7 @@ td.n{font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
         <p>Agrupamos las 762 colonias en cuatro vecindarios de cauce. El grupo
         depende de los tres cauces más cercanos a cada colonia: qué tan grandes
         son y qué tan cerca pasan.</p>
-        <p>No es lo mismo tener cerca un cauce pequeño que uno que recibe agua
-        de muchas otras zonas, aunque ambos estén a la misma distancia.</p>
+        <div class="ley-card" data-ley="2"></div>
       </div>
     </section>
 
@@ -730,12 +733,19 @@ function Mapa(canvas, leyenda){
   function leer(e){
     if(!leyenda) return;
     var L = e===6 ? (selCo ? [["Tu colonia: "+selCo.n,"#f2f5fa"]] : null) : LEY[e];
-    if(!L){leyenda.classList.remove("on"); return;}
-    var h='<div class="tit">'+esc(TIT[e]||"")+"</div>";
-    for(var i=0;i<L.length;i++)
-      h+='<div class="fila"><span class="sw" style="background:'+L[i][1]+
-         '"></span>'+esc(L[i][0])+"</div>";
-    leyenda.innerHTML=h; leyenda.classList.add("on");
+    var h="";
+    if(L){
+      h='<div class="tit">'+esc(TIT[e]||"")+"</div>";
+      for(var i=0;i<L.length;i++)
+        h+='<div class="fila"><span class="sw" style="background:'+L[i][1]+
+           '"></span>'+esc(L[i][0])+"</div>";
+      leyenda.classList.add("on");
+    } else {
+      leyenda.classList.remove("on");
+    }
+    leyenda.innerHTML=h;
+    document.querySelectorAll('.ley-card[data-ley="'+e+'"]')
+      .forEach(function(el){ el.innerHTML=h; });
   }
   function dentro(co,mx,my){
     if(mx<co.bb[0]||mx>co.bb[2]||my<co.bb[1]||my>co.bb[3]) return false;
@@ -1583,8 +1593,6 @@ function arranque(){
     mapaCol=mapaColonias();
     var io=new IntersectionObserver(function(es){
       es.forEach(function(e){
-        if(e.target.id==="paso0")
-          document.getElementById("creditos").classList.toggle("on", e.isIntersecting);
         if(e.target.id==="paso-lluvia")
           document.getElementById("lluvia").classList.toggle("on", e.isIntersecting);
         if(e.isIntersecting) mapa.ir(+e.target.getAttribute("data-escena"));
