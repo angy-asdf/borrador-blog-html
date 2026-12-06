@@ -175,7 +175,7 @@ strong{font-weight:600;color:#fff}
 .grupos-viz .g-halo{fill:var(--surface-2);stroke:var(--linea);stroke-width:1}
 .grupos-viz .g-tit{font-family:var(--display);font-style:italic;font-size:15.5px;
   fill:var(--text-2);text-anchor:middle;letter-spacing:.01em}
-.grupos-viz .g-lab{text-anchor:middle;fill:#0e1626;font-weight:600}
+.grupos-viz .g-lab{font-family:var(--display);text-anchor:middle;fill:#0e1626;font-weight:600}
 .grupos-viz .g-lab.lt{fill:#e8eef8}
 .grupos-viz .gb{cursor:pointer}
 .grupos-viz .gb circle{transition:stroke-width .12s ease}
@@ -380,37 +380,53 @@ td.n{font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
 <section class="acto wrap">
   <div class="n">1. Llamadas de emergencia</div>
   <h2>El comportamiento de las llamadas</h2>
+  <p class="lead">
+    En este análisis no incluimos todas las llamadas recibidas por el 911,
+    sino únicamente cuatro tipos de reportes: fenómeno hidrometeorológico,
+    inundación directa, drenaje y red de agua, y terreno.
+  </p>
+  <p class="lead">
+    Para facilitar la lectura, de aquí en adelante nos referiremos a este
+    conjunto simplemente como <strong>llamadas</strong>.
+  </p>
 </section>
 
 <section class="bloque wrap">
-  <h3>Las llamadas, agrupadas por tema</h3>
+  <h3>Las inundaciones ocurren más cerca del agua</h3>
   <p class="lead">
-    Estos son los tipos de llamadas relacionadas con desastres naturales o
-    accidentes en las lluvias:
+    Las llamadas por inundación y fenómenos hidrometeorológicos tienden a concentrarse
+    en colonias más cercanas a los cauces naturales, mientras que las relacionadas
+    con árboles caídos o problemas del terreno aparecen en zonas más alejadas.
+    Esto sugiere que la cercanía a los cauces naturales influye en dónde se
+    presentan ciertos tipos de emergencias, aunque no es lo único que explica
+    por qué ocurren.
   </p>
   <div class="grupos-viz" id="grupos"></div>
   <p class="pie-fig" style="margin-top:16px">
-    Cada círculo grande es un grupo de incidentes del 911. Los círculos que lo
-    rodean son los tipos de reporte; su tamaño refleja cuántas llamadas
-    juntaron entre 2018 y 2025.
+    Cada círculo grande es un grupo de incidentes del 911 y dentro van los
+    tipos de reporte; su tamaño refleja cuántas llamadas juntaron entre 2018
+    y 2025. Están ordenados por la distancia al cauce de las colonias donde
+    cayeron: más a la izquierda, más cerca del cauce.
   </p>
 </section>
 
 <section class="bloque wrap">
-  <p class="pie-fig">
-    Apaga o enciende años.
-  </p>
-  <div class="anios" id="anios" role="group" aria-label="Años que se muestran"></div>
-  <div class="ridge" id="ridge"></div>
-  <p class="lead" style="margin-top:30px">
+  <h3>Temporada de lluvias: los meses de mayor actividad</h3>
+  <p class="lead">
     Entre julio y septiembre se concentra aproximadamente el
     <strong>65.3%</strong> de la lluvia anual estimada y, durante esos mismos
     meses, ocurre el <strong>62.1%</strong> de las llamadas que analizamos.
   </p>
   <p class="lead">
-    ¡Gran parte de las llamadas al 911 relacionada con agua, drenaje y
-    árboles caídos se concentra en apenas tres meses del año!
+    Gran parte de las llamadas al 911 relacionadas con agua, drenaje y
+    árboles caídos se concentra en apenas tres meses del año: la temporada
+    de lluvias.
   </p>
+  <p class="pie-fig">
+    Apaga o enciende años.
+  </p>
+  <div class="anios" id="anios" role="group" aria-label="Años que se muestran"></div>
+  <div class="ridge" id="ridge"></div>
 </section>
 
 <section class="bloque wrap">
@@ -767,12 +783,32 @@ var GRUPOS_LLAMADAS=[
 function gruposViz(){
   var caja=document.getElementById("grupos");
   if(!caja) return;
-  var W=1040,H=420,GA=Math.PI*(3-Math.sqrt(5)),h="";
+  var W=1040,H=560,GA=Math.PI*(3-Math.sqrt(5)),
+      AX=470,L=90,RW=860,MAXD=600,h="";
   h+='<svg class="viz" viewBox="0 0 '+W+' '+H+'" role="img" '+
-     'aria-label="Tipos de llamada agrupados por tema">';
-  GRUPOS_LLAMADAS.forEach(function(g){
+     'aria-label="Tipos de llamada agrupados por tema, ordenados por '+
+     'distancia al cauce">';
+  /* la regla: 0 a 600 m de la colonia al cauce más cercano */
+  h+='<g>'
+    +'<line x1="'+L+'" y1="'+AX+'" x2="'+(L+RW)+'" y2="'+AX+
+     '" stroke="var(--linea)" stroke-width="1"/>';
+  for(var mm=0;mm<=MAXD;mm+=100){
+    var tx=L+mm/MAXD*RW;
+    h+='<line x1="'+tx+'" y1="'+AX+'" x2="'+tx+'" y2="'+(AX+7)+
+       '" stroke="var(--linea)" stroke-width="1"/>'
+      +'<text x="'+tx+'" y="'+(AX+22)+'" text-anchor="middle" '+
+       'fill="var(--text-3)" font-size="11">'+mm+' m</text>';
+  }
+  h+='<text x="'+(L+RW/2)+'" y="'+(AX+42)+'" text-anchor="middle" '+
+     'fill="var(--text-3)" font-size="12" font-style="italic">'+
+     'distancia de la colonia al cauce más cercano</text></g>';
+  /* escalonado alternado sobre la regla: arriba, abajo, arriba, abajo —
+     el eje fija la x (distancia), la y va por patrón */
+  var ALT=[120,0,250,0];   /* px que sube cada grupo: F, I, D, T (orden por d) */
+  GRUPOS_LLAMADAS.slice().sort(function(a,b){return a.d-b.d;})
+   .forEach(function(g,gi){
     var items=g.items.map(function(it){
-      return {n:it[0],c:it[1],r:Math.max(8,Math.sqrt(it[1])*1.95)};
+      return {n:it[0],c:it[1],r:Math.max(8.4,Math.sqrt(it[1])*1.61)};
     });
     /* espiral de girasol compacta: cada nodo sale a la distancia mínima
        que no toca a los ya colocados */
@@ -794,11 +830,15 @@ function gruposViz(){
     var R=0;
     pos.forEach(function(p){R=Math.max(R,Math.hypot(p.x,p.y)+p.r);});
     R+=8;
-    h+='<text x="'+g.cx+'" y="'+(g.cy-R-14).toFixed(1)+'" class="g-tit">'+
+    var cx=L+g.d/MAXD*RW, cy=AX-R-ALT[gi];
+    h+='<text x="'+cx+'" y="'+(cy-R-14).toFixed(1)+'" class="g-tit">'+
        esc(g.n)+'</text>'
-      +'<g transform="translate('+g.cx+','+g.cy+')">'
+      +'<line x1="'+cx+'" y1="'+AX+'" x2="'+cx+'" y2="'+(AX+10)+
+       '" stroke="'+g.col+'" stroke-width="2"/>'
+      +'<g transform="translate('+cx+','+cy+')">'
       +'<circle r="'+R.toFixed(1)+'" class="g-halo" data-n="'+esc(g.n)+
-         '" data-d="'+g.d+'"/>';
+       '" data-d="'+g.d+'" data-t="'+
+       g.items.reduce(function(a,b){return a+b[1];},0)+'"/>';
     pos.forEach(function(p,k){
       var it=items[k];
       h+='<g class="gb" data-n="'+esc(it.n)+'" data-c="'+it.c+'">'
@@ -847,7 +887,8 @@ function gruposViz(){
     n.addEventListener("mousemove",function(ev){
       tip.innerHTML="<b>"+esc(n.dataset.n)+"</b><span>"+
         "Distancia promedio de la colonia al cauce más cercano: "+
-        n.dataset.d+" m</span>";
+        n.dataset.d+" m<br>Total de llamadas del grupo: "+
+        (+n.dataset.t).toLocaleString("es-MX")+"</span>";
       tip.classList.add("on");
       tip.style.left=Math.min(ev.clientX+14,window.innerWidth-tip.offsetWidth-10)+"px";
       tip.style.top=Math.max(8,ev.clientY-tip.offsetHeight-12)+"px";
